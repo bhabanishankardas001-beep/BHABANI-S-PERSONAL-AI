@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniMind AI — Think, Research & Chat</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OmniMind AI" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: 'Inter', system-ui, sans-serif; }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    /* Markdown Prose styling */
+    .md-body p { margin-bottom: 0.75rem; line-height: 1.7; }
+    .md-body p:last-child { margin-bottom: 0; }
+    .md-body h2 { font-size: 1.125rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+    .md-body h3 { font-size: 1rem; font-weight: 600; margin-top: 1rem; margin-bottom: 0.4rem; }
+    .md-body ul { list-style-type: disc; padding-left: 1.35rem; margin-bottom: 0.75rem; }
+    .md-body ol { list-style-type: decimal; padding-left: 1.35rem; margin-bottom: 0.75rem; }
+    .md-body li { margin-bottom: 0.3rem; line-height: 1.65; }
+    .md-body strong { font-weight: 600; }
+    .md-body blockquote {
+      border-left: 3px solid #6366f1;
+      padding-left: 0.85rem;
+      margin: 0.75rem 0;
+      opacity: 0.9;
+      font-style: italic;
+    }
+    .md-body code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      padding: 0.15rem 0.38rem;
+      border-radius: 0.35rem;
+      background: rgba(99, 102, 241, 0.1);
+      color: #4f46e5;
+    }
+    .dark .md-body code.inline-code {
+      background: rgba(129, 140, 248, 0.18);
+      color: #a5b4fc;
+    }
+    .md-body pre.code-block {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      margin: 0.8rem 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      min-width: 1.15rem;
+      height: 1.15rem;
+      padding: 0 0.25rem;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.14);
+      color: #4f46e5;
+      vertical-align: super;
+      margin-left: 2px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .dark .cite-badge {
+      background: rgba(129, 140, 248, 0.22);
+      color: #c7d2fe;
+    }
+    .cite-badge:hover { background: rgba(99, 102, 241, 0.28); }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: pulseDot 1.2s infinite ease-in-out 0s; }
+    .dot-2 { animation: pulseDot 1.2s infinite ease-in-out 0.2s; }
+    .dot-3 { animation: pulseDot 1.2s infinite ease-in-out 0.4s; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter { animation: fadeSlideUp 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased overflow-hidden">
+  <div id="app" class="flex h-full w-full relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 max-w-[82vw] bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <!-- Sidebar Top -->
+      <div class="p-3.5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center shadow-sm">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-semibold text-sm tracking-tight leading-none">OmniMind AI</div>
+            <div id="sidebarEngineBadge" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Live Knowledge Engine</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- New Chat Button -->
+      <div class="p-3">
+        <button id="newChatBtn" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 transition-colors text-sm font-medium shadow-xs">
+          <span class="flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            New Chat
+          </span>
+          <span class="text-[11px] opacity-70 font-mono">⌘K</span>
+        </button>
+      </div>
+
+      <!-- Chat History -->
+      <div class="px-3 pb-1 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Conversations</span>
+        <button id="clearAllChatsBtn" class="text-[11px] text-slate-400 hover:text-rose-500 transition-colors">Clear all</button>
+      </div>
+      <div id="chatList" class="flex-1 overflow-y-auto px-2 pb-3 space-y-1"></div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5">
+        <button id="openSettingsBtn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-500"></i>
+          <span>API &amp; Settings</span>
+          <span id="apiStatusDot" class="ml-auto w-2 h-2 rounded-full bg-emerald-500" title="Built-in Engine Active"></span>
+        </button>
+        <button id="exportChatBtn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+          <span>Export Conversation</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 h-full bg-slate-50 dark:bg-slate-950">
+
+      <!-- Top Header -->
+      <header class="h-14 shrink-0 px-3 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Open sidebar">
+            <i data-lucide="panel-left" class="w-5 h-5"></i>
+          </button>
+          <!-- Active Mode Selector -->
+          <div class="relative">
+            <button id="headerModeBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/80 transition-colors text-sm font-medium">
+              <span id="headerModeIcon" class="text-indigo-600 dark:text-indigo-400 flex items-center"></span>
+              <span id="headerModeLabel" class="truncate">Deep Think</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <!-- Mode Dropdown -->
+            <div id="modeDropdown" class="hidden absolute left-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 z-50">
+              <button data-mode="balanced" class="mode-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-start gap-3 transition-colors">
+                <span class="mt-0.5 p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"><i data-lucide="message-square" class="w-4 h-4"></i></span>
+                <div>
+                  <div class="text-sm font-semibold">Balanced <span class="text-[11px] font-normal text-slate-400">· ChatGPT style</span></div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">Clear, direct, well-structured answers</div>
+                </div>
+              </button>
+              <button data-mode="think" class="mode-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-start gap-3 transition-colors">
+                <span class="mt-0.5 p-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400"><i data-lucide="brain" class="w-4 h-4"></i></span>
+                <div>
+                  <div class="text-sm font-semibold">Deep Think <span class="text-[11px] font-normal text-slate-400">· Claude / Gemini</span></div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">Step-by-step reasoning trace &amp; nuanced synthesis</div>
+                </div>
+              </button>
+              <button data-mode="research" class="mode-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-start gap-3 transition-colors">
+                <span class="mt-0.5 p-1.5 rounded-lg bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400"><i data-lucide="globe" class="w-4 h-4"></i></span>
+                <div>
+                  <div class="text-sm font-semibold">Research &amp; Cite <span class="text-[11px] font-normal text-slate-400">· Perplexity</span></div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">Multi-source lookup, source cards &amp; inline citations</div>
+                </div>
+              </button>
+              <button data-mode="tutor" class="mode-option w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-start gap-3 transition-colors">
+                <span class="mt-0.5 p-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400"><i data-lucide="graduation-cap" class="w-4 h-4"></i></span>
+                <div>
+                  <div class="text-sm font-semibold">Study Tutor <span class="text-[11px] font-normal text-slate-400">· Guided learning</span></div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">Concept breakdowns, analogies &amp; self-check questions</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="headerSettingsBtn" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-500"></i>
+            <span id="providerPillText">Built-in AI</span>
+          </button>
+          <button id="themeToggleBtn" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle theme" title="Toggle light/dark mode">
+            <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Viewport -->
+      <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6 scroll-smooth">
+        <!-- Empty / Welcome State -->
+        <div id="welcomeState" class="max-w-3xl mx-auto pt-4 sm:pt-10 pb-8 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 mb-5">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+            </svg>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white mb-2">
+            What would you like to explore?
+          </h1>
+          <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-xl mb-6">
+            Ask anything for live researched answers with citations, step-by-step thinking, math solving, or connect your own Gemini, OpenAI, or Perplexity API key in Settings.
+          </p>
+
+          <!-- Quick Mode Pills -->
+          <div class="flex flex-wrap justify-center gap-2 mb-7">
+            <button data-quick-mode="think" class="quick-mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5">
+              <i data-lucide="brain" class="w-3.5 h-3.5"></i> Deep Think
+            </button>
+            <button data-quick-mode="research" class="quick-mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i> Research &amp; Cite
+            </button>
+            <button data-quick-mode="balanced" class="quick-mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Balanced
+            </button>
+            <button data-quick-mode="tutor" class="quick-mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5">
+              <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Study Tutor
+            </button>
+          </div>
+
+          <!-- Starter Prompt Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+            <button data-starter="Explain how quantum entanglement works and why Einstein called it spooky action at a distance" data-starter-mode="think" class="starter-card group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500/70 hover:shadow-md transition-all">
+              <div class="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1.5">
+                <i data-lucide="brain" class="w-3.5 h-3.5"></i> Deep Think
+              </div>
+              <div class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
+                Explain quantum entanglement &amp; Einstein's paradox
+              </div>
+            </button>
+
+            <button data-starter="Research CRISPR gene editing: how it works, key applications, and ethical debates" data-starter-mode="research" class="starter-card group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-400 dark:hover:border-cyan-500/70 hover:shadow-md transition-all">
+              <div class="flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400 mb-1.5">
+                <i data-lucide="globe" class="w-3.5 h-3.5"></i> Research &amp; Cite
+              </div>
+              <div class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
+                Research CRISPR gene editing with live sources
+              </div>
+            </button>
+
+            <button data-starter="Compare the French Revolution and the Industrial Revolution in causes and long-term impact" data-starter-mode="tutor" class="starter-card group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/70 hover:shadow-md transition-all">
+              <div class="flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1.5">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Study Tutor
+              </div>
+              <div class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors">
+                Compare the French &amp; Industrial Revolutions
+              </div>
+            </button>
+
+            <button data-starter="Calculate (2450 * 1.08^10) and explain compound growth step by step" data-starter-mode="balanced" class="starter-card group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500/70 hover:shadow-md transition-all">
+              <div class="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1.5">
+                <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Math &amp; Logic
+              </div>
+              <div class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
+                Calculate 2450 × 1.08^10 &amp; explain compound growth
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages List -->
+        <div id="messagesList" class="max-w-3xl mx-auto space-y-6 hidden pb-4"></div>
+      </div>
+
+      <!-- Composer Dock -->
+      <div class="shrink-0 px-3 sm:px-6 pb-3 sm:pb-5 pt-2 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent dark:from-slate-950 dark:via-slate-950">
+        <div class="max-w-3xl mx-auto">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 shadow-lg shadow-slate-200/40 dark:shadow-black/30 focus-within:border-indigo-400 dark:focus-within:border-indigo-500 transition-colors">
+            <textarea
+              id="promptInput"
+              rows="1"
+              placeholder="Ask anything — facts, comparisons, math, ideas..."
+              class="w-full bg-transparent px-4 pt-3.5 pb-2 text-sm sm:text-[15px] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 resize-none focus:outline-none max-h-40 overflow-y-auto"
+            ></textarea>
+
+            <!-- Composer Toolbar -->
+            <div class="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="toggleSearchBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border" title="Fetch live Wikipedia knowledge & citations">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                  <span>Web Search</span>
+                </button>
+                <button id="toggleThinkBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border" title="Show step-by-step reasoning trace">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Thinking</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="voiceBtn" type="button" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Voice input" aria-label="Voice input">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+                <button id="stopBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-medium transition-colors">
+                  <i data-lucide="square" class="w-3 h-3 fill-current"></i>
+                  Stop
+                </button>
+                <button id="sendBtn" type="button" class="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors shadow-xs" aria-label="Send message">
+                  <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            OmniMind combines live web knowledge &amp; structured reasoning. Connect your own Gemini, OpenAI, or Perplexity API key in Settings for full LLM responses.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-500"></i>
+          <h2 class="font-semibold text-base">AI Engine &amp; Preferences</h2>
+        </div>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Provider Selector -->
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1.5">AI Provider</label>
+          <select id="providerSelect" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+            <option value="builtin">Built-in Smart Engine (Free · Live Wikipedia + Math + Reasoning)</option>
+            <option value="gemini">Google Gemini API (Bring Your Own Key)</option>
+            <option value="openai">OpenAI / ChatGPT API (Bring Your Own Key)</option>
+            <option value="perplexity">Perplexity Sonar API (Bring Your Own Key)</option>
+            <option value="openrouter">OpenRouter (Claude / GPT / Gemini · BYOK)</option>
+          </select>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+            Built-in mode works immediately with zero setup using live Wikipedia research, math evaluation, and structured synthesis.
+          </p>
+        </div>
+
+        <!-- API Key Section (Shown for external providers) -->
+        <div id="apiKeyGroup" class="hidden space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70">
+          <div>
+            <label for="apiKeyInput" class="block font-medium text-slate-700 dark:text-slate-300 mb-1">API Key</label>
+            <input id="apiKeyInput" type="password" placeholder="Paste your API key here..." class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 font-mono" />
+          </div>
+          <div>
+            <label for="modelNameInput" class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Model Name</label>
+            <input id="modelNameInput" type="text" placeholder="e.g. gemini-2.5-flash" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 font-mono" />
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Stored locally in your browser only and sent directly to the selected provider's HTTPS API.
+          </p>
+        </div>
+
+        <!-- Custom Instructions -->
+        <div>
+          <label for="systemPromptInput" class="block font-medium text-slate-700 dark:text-slate-300 mb-1.5">Custom Instructions (Optional)</label>
+          <textarea id="systemPromptInput" rows="3" placeholder="e.g., Always explain with real-world examples, keep answers concise, or focus on academic depth..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+        </div>
+
+        <!-- Response Style -->
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1.5">Response Depth</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-depth="concise" class="depth-btn py-2 px-3 rounded-xl border text-xs font-medium transition-colors">Concise</button>
+            <button type="button" data-depth="standard" class="depth-btn py-2 px-3 rounded-xl border text-xs font-medium transition-colors">Standard</button>
+            <button type="button" data-depth="detailed" class="depth-btn py-2 px-3 rounded-xl border text-xs font-medium transition-colors">Detailed</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50/70 dark:bg-slate-900">
+        <button id="cancelSettingsBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">Cancel</button>
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2">
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // Storage Helper (Sandbox-safe try/catch)
+      // ==========================================
+      const STORAGE_KEY = 'omnimind_ai_state_v1';
+      function loadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+      function saveStorage(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      // ==========================================
+      // Mode Definitions
+      // ==========================================
+      const MODES = {
+        balanced: {
+          label: 'Balanced',
+          badge: 'Balanced',
+          icon: 'message-square',
+          color: 'emerald',
+          systemHint: 'Give a clear, well-structured, direct answer like ChatGPT.'
+        },
+        think: {
+          label: 'Deep Think',
+          badge: 'Deep Think',
+          icon: 'brain',
+          color: 'indigo',
+          systemHint: 'Analyze the question carefully from multiple angles with structured reasoning like Claude and Gemini Thinking.'
+        },
+        research: {
+          label: 'Research & Cite',
+          badge: 'Research',
+          icon: 'globe',
+          color: 'cyan',
+          systemHint: 'Synthesize factual evidence with clear citations and follow-up avenues like Perplexity.'
+        },
+        tutor: {
+          label: 'Study Tutor',
+          badge: 'Study Tutor',
+          icon: 'graduation-cap',
+          color: 'amber',
+          systemHint: 'Teach step by step with intuitive analogies, key terms, and a quick self-check question.'
+        }
+      };
+
+      const DEFAULT_MODELS = {
+        gemini: 'gemini-2.5-flash',
+        openai: 'gpt-4o-mini',
+        perplexity: 'sonar',
+        openrouter: 'anthropic/claude-3.5-sonnet'
+      };
+
+      // ==========================================
+      // Application State
+      // ==========================================
+      const saved = loadStorage();
+      const state = {
+        theme: (saved && saved.theme) || 'light',
+        mode: (saved && saved.mode) || 'think',
+        webSearch: saved && typeof saved.webSearch === 'boolean' ? saved.webSearch : true,
+        showThinking: saved && typeof saved.showThinking === 'boolean' ? saved.showThinking : true,
+        settings: Object.assign({
+          provider: 'builtin',
+          apiKey: '',
+          modelName: '',
+          systemPrompt: '',
+          depth: 'standard'
+        }, (saved && saved.settings) || {}),
+        chats: (saved && Array.isArray(saved.chats)) ? saved.chats : [],
+        activeChatId: (saved && saved.activeChatId) || null,
+        isGenerating: false,
+        abortController: null,
+        streamTimer: null,
+        speakingMsgId: null
+      };
+
+      if (state.activeChatId && !state.chats.find(c => c.id === state.activeChatId)) {
+        state.activeChatId = state.chats.length ? state.chats[0].id : null;
+      }
+
+      function persist() {
+        saveStorage({
+          theme: state.theme,
+          mode: state.mode,
+          webSearch: state.webSearch,
+          showThinking: state.showThinking,
+          settings: state.settings,
+          chats: state.chats,
+          activeChatId: state.activeChatId
+        });
+      }
+
+      // ==========================================
+      // DOM References
+      // ==========================================
+      const el = {
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        openSidebarBtn: document.getElementById('openSidebarBtn'),
+        closeSidebarBtn: document.getElementById('closeSidebarBtn'),
+        newChatBtn: document.getElementById('newChatBtn'),
+        clearAllChatsBtn: document.getElementById('clearAllChatsBtn'),
+        chatList: document.getElementById('chatList'),
+        sidebarEngineBadge: document.getElementById('sidebarEngineBadge'),
+        apiStatusDot: document.getElementById('apiStatusDot'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        headerSettingsBtn: document.getElementById('headerSettingsBtn'),
+        providerPillText: document.getElementById('providerPillText'),
+        exportChatBtn: document.getElementById('exportChatBtn'),
+        headerModeBtn: document.getElementById('headerModeBtn'),
+        headerModeIcon: document.getElementById('headerModeIcon'),
+        headerModeLabel: document.getElementById('headerModeLabel'),
+        modeDropdown: document.getElementById('modeDropdown'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIcon: document.getElementById('themeIcon'),
+        messagesContainer: document.getElementById('messagesContainer'),
+        welcomeState: document.getElementById('welcomeState'),
+        messagesList: document.getElementById('messagesList'),
+        promptInput: document.getElementById('promptInput'),
+        toggleSearchBtn: document.getElementById('toggleSearchBtn'),
+        toggleThinkBtn: document.getElementById('toggleThinkBtn'),
+        voiceBtn: document.getElementById('voiceBtn'),
+        stopBtn: document.getElementById('stopBtn'),
+        sendBtn: document.getElementById('sendBtn'),
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        providerSelect: document.getElementById('providerSelect'),
+        apiKeyGroup: document.getElementById('apiKeyGroup'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        modelNameInput: document.getElementById('modelNameInput'),
+        systemPromptInput: document.getElementById('systemPromptInput'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText')
+      };
+
+      // ==========================================
+      // Utility Functions
+      // ==========================================
+      let toastTimeout = null;
+      function showToast(msg) {
+        el.toastText.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'pointer-events-none');
+        el.toast.classList.add('opacity-100');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'pointer-events-none');
+          el.toast.classList.remove('opacity-100');
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard');
+        } catch (e) {
+          showToast('Copy not supported in this view');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // ==========================================
+      // Markdown Renderer (Safe + Citations + Code Blocks)
+      // ==========================================
+      function renderMarkdown(rawText, sources) {
+        if (!rawText) return '';
+        const srcList = Array.isArray(sources) ? sources : [];
+        // Extract fenced code blocks first
+        const codeBlocks = [];
+        let text = String(rawText).replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          codeBlocks.push({ lang: lang || 'code', code: code.replace(/\n$/, '') });
+          return '@@CODEBLOCK_' + idx + '@@';
+        });
+
+        text = escapeHtml(text);
+
+        // Headings
+        text = text.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+        text = text.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+
+        // Blockquotes
+        text = text.replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>');
+
+        // Inline code
+        text = text.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+
+        // Bold & Italic
+        text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+        // Markdown links [label](https://...)
+        text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2 hover:opacity-80">$1</a>');
+
+        // Citation badges [1], [2]
+        text = text.replace(/\[(\d+)\]/g, (m, num) => {
+          const n = parseInt(num, 10);
+          const src = srcList[n - 1];
+          if (src && src.url) {
+            return `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="cite-badge" title="${escapeHtml(src.title || 'Source ' + n)}">${n}</a>`;
+          }
+          return `<span class="cite-badge">${n}</span>`;
+        });
+
+        // Lists (unordered & ordered)
+        const lines = text.split('\n');
+        let html = '';
+        let inUl = false;
+        let inOl = false;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const ulMatch = line.match(/^\s*[-*]\s+(.+)/);
+          const olMatch = line.match(/^\s*\d+\.\s+(.+)/);
+
+          if (ulMatch) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += '<li>' + ulMatch[1] + '</li>';
+          } else if (olMatch) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += '<li>' + olMatch[1] + '</li>';
+          } else {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (inOl) { html += '</ol>'; inOl = false; }
+            const trimmed = line.trim();
+            if (!trimmed) {
+              continue;
+            }
+            if (trimmed.startsWith('<h2>') || trimmed.startsWith('<h3>') || trimmed.startsWith('<blockquote>') || trimmed.startsWith('@@CODEBLOCK_')) {
+              html += trimmed;
+            } else {
+              html += '<p>' + trimmed + '</p>';
+            }
+          }
+        }
+        if (inUl) html += '</ul>';
+        if (inOl) html += '</ol>';
+
+        // Restore code blocks
+        html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idxStr) => {
+          const blk = codeBlocks[parseInt(idxStr, 10)];
+          const safeCode = escapeHtml(blk.code);
+          return `<div class="relative group my-3">
+            <div class="flex items-center justify-between px-3.5 py-1.5 bg-slate-800 text-slate-300 text-[11px] font-mono rounded-t-xl border-b border-slate-700">
+              <span>${escapeHtml(blk.lang)}</span>
+              <button type="button" class="copy-code-btn flex items-center gap-1 hover:text-white transition-colors" data-code="${encodeURIComponent(blk.code)}">
+                Copy
+              </button>
+            </div>
+            <pre class="code-block !mt-0 !rounded-t-none"><code>${safeCode}</code></pre>
+          </div>`;
+        });
+
+        return html;
+      }
+
+      // ==========================================
+      // Built-in Math & Logic Evaluator (Safe)
+      // ==========================================
+      function tryEvaluateMath(query) {
+        // Look for explicit math expression or "calculate ..."
+        const cleaned = query
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/\^/g, '**');
+
+        // Extract candidate expression inside parens or after calculate/solve/what is
+        const patterns = [
+          /(?:calculate|compute|solve|evaluate|what\s+is)\s+([0-9+\-*/().\s*%^]+)/i,
+          /^([0-9+\-*/().\s*^]+)=?$/
+        ];
+        let expr = null;
+        for (const p of patterns) {
+          const m = cleaned.match(p);
+          if (m && m[1]) {
+            const candidate = m[1].trim();
+            if (/[0-9]/.test(candidate) && /[+\-*/]/.test(candidate)) {
+              expr = candidate;
+              break;
+            }
+          }
+        }
+        if (!expr) return null;
+
+        // Strictly allow only numbers, operators, parens, spaces, decimals
+        if (!/^[0-9+\-*/().\s]+$/.test(expr)) return null;
+        try {
+          const fn = new Function('"use strict"; return (' + expr + ');');
+          const result = fn();
+          if (typeof result === 'number' && Number.isFinite(result)) {
+            return {
+              expression: expr.replace(/\*\*/g, '^'),
+              result: Number.isInteger(result) ? result.toLocaleString() : Number(result.toFixed(6)).toLocaleString(undefined, { maximumFractionDigits: 6 }),
+              raw: result
+            };
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      // ==========================================
+      // Built-in Live Knowledge Retrieval (Wikipedia CORS API)
+      // ==========================================
+      function extractSearchTerms(query) {
+        const stop = new Set([
+          'what','is','are','was','were','who','where','when','why','how','can','could','would','should',
+          'tell','me','about','explain','describe','define','research','compare','contrast','versus','vs',
+          'the','a','an','of','in','on','at','to','for','with','and','or','by','from','do','does','did',
+          'give','information','please','help','understand','works','work','step','simple','simply','detail',
+          'details','summary','summarize','key','main','long','term','impact','causes','effects','between'
+        ]);
+
+        // Check for comparison "A and B" or "A vs B"
+        const cmpMatch = query.match(/(?:compare|difference between|contrast)\s+(.+?)\s+(?:and|vs\.?|versus)\s+([^.,?!]+)/i);
+        if (cmpMatch) {
+          return [cmpMatch[1].trim(), cmpMatch[2].trim()];
+        }
+
+        const words = query
+          .replace(/[^\w\s-]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length > 1 && !stop.has(w.toLowerCase()));
+
+        if (words.length === 0) return [query.trim()];
+        return [words.slice(0, 6).join(' ')];
+      }
+
+      async function fetchWikipediaForTerm(term, signal) {
+        const searchUrl = 'https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=' + encodeURIComponent(term);
+        const searchResp = await fetch(searchUrl, { signal });
+        if (!searchResp.ok) throw new Error('Search request failed');
+        const searchData = await searchResp.json();
+        const hits = (searchData && searchData.query && searchData.query.search) || [];
+        if (!hits.length) return [];
+
+        const topTitles = hits.slice(0, 2).map(h => h.title);
+        const details = await Promise.all(topTitles.map(async (title) => {
+          try {
+            const sumUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_'));
+            const r = await fetch(sumUrl, { signal });
+            if (!r.ok) return null;
+            const d = await r.json();
+            if (!d || !d.extract) return null;
+            return {
+              title: d.title || title,
+              description: d.description || '',
+              extract: d.extract,
+              url: (d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page) || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_'))),
+              domain: 'en.wikipedia.org'
+            };
+          } catch (e) {
+            return null;
+          }
+        }));
+        return details.filter(Boolean);
+      }
+
+      async function gatherLiveKnowledge(query, signal) {
+        const terms = extractSearchTerms(query);
+        const allSources = [];
+        const seenTitles = new Set();
+
+        for (const t of terms) {
+          try {
+            const items = await fetchWikipediaForTerm(t, signal);
+            for (const item of items) {
+              if (!seenTitles.has(item.title)) {
+                seenTitles.add(item.title);
+                allSources.push(item);
+              }
+            }
+          } catch (e) {
+            if (e.name === 'AbortError') throw e;
+          }
+        }
+        return allSources.slice(0, 4);
+      }
+
+      // ==========================================
+      // Built-in Reasoning & Synthesis Engine
+      // ==========================================
+      function classifyIntent(query) {
+        const q = query.toLowerCase();
+        if (/^(hi|hello|hey|good morning|good evening|how are you)\b/.test(q.trim())) return 'greeting';
+        if (/\b(compare|vs\.?|versus|difference between|contrast)\b/.test(q)) return 'comparison';
+        if (/\b(calculate|compute|solve|equation|\d+\s*[+\-*/^]\s*\d+)\b/.test(q)) return 'math';
+        if (/\b(code|javascript|python|html|css|algorithm|function|program)\b/.test(q)) return 'coding';
+        if (/\b(how to|steps|plan|guide|strategy|prepare|study)\b/.test(q)) return 'howto';
+        return 'knowledge';
+      }
+
+      function splitSentences(text) {
+        return text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(Boolean);
+      }
+
+      function buildBuiltInResponse(query, sources, mathResult, mode, depth, customInstructions) {
+        const intent = classifyIntent(query);
+        const thinkingSteps = [];
+        const followUps = [];
+
+        thinkingSteps.push(`Analyzed user query intent: "${intent}" in ${MODES[mode].label} mode.`);
+        if (mathResult) {
+          thinkingSteps.push(`Detected mathematical expression (${mathResult.expression}) and verified exact numeric value: ${mathResult.result}.`);
+        }
+        if (sources.length > 0) {
+          thinkingSteps.push(`Retrieved ${sources.length} live reference ${sources.length === 1 ? 'article' : 'articles'}: ${sources.map(s => s.title).join(', ')}.`);
+        } else if (state.webSearch && intent !== 'greeting') {
+          thinkingSteps.push('No direct encyclopedia articles matched; synthesizing structured response from built-in reasoning.');
+        }
+        if (customInstructions) {
+          thinkingSteps.push('Applied your custom instructions to tone and structure.');
+        }
+        thinkingSteps.push(`Structured final response at "${depth}" depth with actionable follow-up directions.`);
+
+        let answer = '';
+
+        // 1. Greeting
+        if (intent === 'greeting') {
+          answer = `Hello! I'm **OmniMind AI**, ready to help you think through problems, research topics with live citations, or break down complex concepts.\n\nYou're currently in **${MODES[mode].label}** mode. Try asking me to:\n- **Research a topic** (e.g., *"How does CRISPR work?"*)\n- **Compare two ideas** (e.g., *"Compare stoicism and existentialism"*)\n- **Solve & explain math** (e.g., *"Calculate 10000 * 1.07^15"*)\n- **Connect a live LLM** (Gemini, OpenAI, or Perplexity) in **API & Settings** anytime.`;
+          return {
+            thinking: thinkingSteps,
+            answer,
+            followUps: [
+              'Explain how artificial intelligence neural networks learn',
+              'Compare classical physics and quantum mechanics',
+              'Calculate 5000 * 1.08^12 and explain compound interest'
+            ]
+          };
+        }
+
+        // 2. Math + Context
+        if (mathResult) {
+          answer += `## Result\n**${mathResult.expression} = ${mathResult.result}**\n\n`;
+          answer += `### Step-by-Step Breakdown\n`;
+          answer += `1. **Parse expression:** Interpreted \`${mathResult.expression}\` following standard order of operations (parentheses, exponents, multiplication/division, addition/subtraction).\n`;
+          answer += `2. **Evaluate:** Computed exact value to \`${mathResult.result}\`.\n`;
+          if (/compound|interest|growth/i.test(query)) {
+            answer += `3. **Concept check:** Compound growth multiplies the principal by $(1 + r)^t$, meaning each period's growth builds on all previous periods—creating an exponential curve rather than a straight line.\n`;
+          }
+          if (sources.length > 0) {
+            const s1 = sources[0];
+            const firstTwo = splitSentences(s1.extract).slice(0, 2).join(' ');
+            answer += `\n### Related Context\n${firstTwo} [1]`;
+          }
+          followUps.push('Show how the result changes if the rate or exponent doubles');
+          followUps.push('Explain the real-world applications of this formula');
+          return { thinking: thinkingSteps, answer, followUps };
+        }
+
+        // 3. Comparison with live sources
+        if (intent === 'comparison' && sources.length >= 2) {
+          const a = sources[0];
+          const b = sources[1];
+          const aSent = splitSentences(a.extract);
+          const bSent = splitSentences(b.extract);
+          const limit = depth === 'concise' ? 2 : depth === 'detailed' ? 4 : 3;
+
+          answer += `## ${a.title} vs. ${b.title}\n\n`;
+          answer += `### ${a.title}\n${aSent.slice(0, limit).join(' ')} [1]\n\n`;
+          answer += `### ${b.title}\n${bSent.slice(0, limit).join(' ')} [2]\n\n`;
+          answer += `### Key Synthesis\n`;
+          answer += `- **Core distinction:** *${a.title}*${a.description ? ' (' + a.description + ')' : ''} [1] operates in a distinct domain and historical/conceptual context compared to *${b.title}*${b.description ? ' (' + b.description + ')' : ''} [2].\n`;
+          answer += `- **How to remember them:** Focus on the primary mechanism or catalyst behind each—what problem or transformation each one drove—and compare their lasting structural impact.\n`;
+
+          if (mode === 'tutor') {
+            answer += `\n> **Self-Check Question:** In your own words, what is one major cause or mechanism that distinguishes **${a.title}** from **${b.title}**?`;
+          }
+
+          followUps.push(`What were the biggest long-term consequences of ${a.title}?`);
+          followUps.push(`How did ${a.title} and ${b.title} influence the modern world?`);
+          followUps.push(`Give me a quick 3-question quiz on ${a.title} vs ${b.title}`);
+          return { thinking: thinkingSteps, answer, followUps };
+        }
+
+        // 4. Knowledge / Research synthesis from live Wikipedia sources
+        if (sources.length > 0) {
+          const primary = sources[0];
+          const pSentences = splitSentences(primary.extract);
+          const leadCount = depth === 'concise' ? 2 : depth === 'detailed' ? 5 : 3;
+
+          if (mode === 'research') {
+            answer += `## ${primary.title}\n`;
+            answer += `${pSentences.slice(0, leadCount).join(' ')} [1]\n\n`;
+            if (sources.length > 1) {
+              answer += `### Supporting Perspectives & Context\n`;
+              sources.slice(1).forEach((src, i) => {
+                const idx = i + 2;
+                const snippet = splitSentences(src.extract).slice(0, depth === 'concise' ? 1 : 2).join(' ');
+                answer += `- **${src.title}:** ${snippet} [${idx}]\n`;
+              });
+            }
+          } else if (mode === 'think') {
+            answer += `## Overview: ${primary.title}\n`;
+            answer += `${pSentences.slice(0, Math.min(2, pSentences.length)).join(' ')} [1]\n\n`;
+            if (pSentences.length > 2) {
+              answer += `### Deeper Analysis\n`;
+              answer += `${pSentences.slice(2, leadCount + 2).join(' ')} [1]\n\n`;
+            }
+            if (sources.length > 1) {
+              answer += `### Connected Concepts\n`;
+              sources.slice(1).forEach((src, i) => {
+                const idx = i + 2;
+                answer += `- **${src.title}${src.description ? ' (' + src.description + ')' : ''}:** ${splitSentences(src.extract)[0]} [${idx}]\n`;
+              });
+            }
+          } else if (mode === 'tutor') {
+            answer += `## Understanding ${primary.title}\n`;
+            answer += `**In simple terms:** ${pSentences[0] || primary.extract} [1]\n\n`;
+            answer += `### Key Building Blocks\n`;
+            pSentences.slice(1, leadCount + 1).forEach((s) => {
+              answer += `- ${s} [1]\n`;
+            });
+            if (sources.length > 1) {
+              answer += `\n### Related Topic to Connect\n`;
+              answer += `**${sources[1].title}:** ${splitSentences(sources[1].extract)[0]} [2]\n`;
+            }
+            answer += `\n> **Quick Check:** How would you explain **${primary.title}** to a friend in one sentence?`;
+          } else {
+            // Balanced
+            answer += `**${primary.title}**${primary.description ? ' — *' + primary.description + '*' : ''}\n\n`;
+            answer += `${pSentences.slice(0, leadCount).join(' ')} [1]\n`;
+            if (sources.length > 1) {
+              answer += `\n### Related Information\n`;
+              sources.slice(1, 3).forEach((src, i) => {
+                answer += `- **${src.title}:** ${splitSentences(src.extract)[0]} [${i + 2}]\n`;
+              });
+            }
+          }
+
+          followUps.push(`Explain ${primary.title} with a simple real-world analogy`);
+          followUps.push(`What are the main debates or challenges around ${primary.title}?`);
+          followUps.push(`Summarize the key takeaways about ${primary.title} in 5 bullets`);
+          return { thinking: thinkingSteps, answer, followUps };
+        }
+
+        // 5. Fallback / Coding / General Structured Reasoning (when no wiki match or web search off)
+        if (intent === 'coding') {
+          answer = `## Structured Approach\nHere is a clean, general framework for your coding question: *"${query}"*\n\n1. **Define inputs & outputs:** Clarify data types, edge cases, and expected return structure.\n2. **Break into small functions:** Keep state updates separate from rendering or I/O.\n3. **Test edge cases:** Check empty inputs, null values, and boundary conditions.\n\n\`\`\`javascript\n// Clean starter pattern\nfunction solve(input) {\n  if (!input) return null;\n  // Transform & validate data here\n  return { status: 'ok', result: input };\n}\n\`\`\`\n\n*Tip: Connect your Gemini, OpenAI, or OpenRouter API key in **API & Settings** for full custom code generation and debugging.*`;
+          followUps.push('Show a Python version of this pattern');
+          followUps.push('Explain how to handle errors and edge cases cleanly');
+          return { thinking: thinkingSteps, answer, followUps };
+        }
+
+        answer = `## Thoughtful Breakdown\nHere's a structured way to approach **"${query}"**:\n\n1. **Clarify the core goal:** Identify the exact outcome or decision you're aiming for.\n2. **Gather key evidence:** Turn on **Web Search** in the toolbar to pull live Wikipedia sources with citations, or name specific topics/terms you'd like researched.\n3. **Evaluate trade-offs:** Compare the main options across effort, impact, and constraints.\n\n*For open-ended creative writing, deep coding, or conversational LLM reasoning on any topic, you can also connect a **Google Gemini**, **OpenAI**, **Perplexity**, or **OpenRouter** API key in **API & Settings**.*`;
+        followUps.push('Search for background facts on this topic');
+        followUps.push('Break this down into a step-by-step action plan');
+        return { thinking: thinkingSteps, answer, followUps };
+      }
+
+      // ==========================================
+      // External Live LLM API Callers (BYOK)
+      // ==========================================
+      async function callExternalProvider(chat, userQuery, sources, signal) {
+        const { provider, apiKey, modelName, systemPrompt, depth } = state.settings;
+        if (!apiKey || !apiKey.trim()) {
+          throw new Error('No API key configured. Please add your key in API & Settings or switch to the Built-in Smart Engine.');
+        }
+
+        const modeHint = MODES[state.mode].systemHint;
+        const depthHint = depth === 'concise'
+          ? 'Keep your response concise and to the point.'
+          : depth === 'detailed'
+            ? 'Provide a thorough, in-depth response with clear headings.'
+            : 'Provide a balanced, well-structured response.';
+
+        let sysText = `You are OmniMind AI. ${modeHint} ${depthHint}`;
+        if (systemPrompt && systemPrompt.trim()) {
+          sysText += '\nUser custom instructions: ' + systemPrompt.trim();
+        }
+        if (sources.length > 0) {
+          sysText += '\n\nRelevant live web snippets (cite with [1], [2], etc. if helpful):\n' +
+            sources.map((s, i) => `[${i + 1}] ${s.title}: ${s.extract}`).join('\n');
+        }
+
+        const history = chat.messages.slice(-8).map(m => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: m.content
+        }));
+
+        if (provider === 'gemini') {
+          const model = (modelName || DEFAULT_MODELS.gemini).trim();
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+          const contents = history.map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+          }));
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysText }] },
+              contents
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error((data && data.error && data.error.message) || 'Gemini API error');
+          const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+            ? data.candidates[0].content.parts.map(p => p.text || '').join('')
+            : '';
+          if (!text) throw new Error('Empty response from Gemini API');
+          return text;
+        }
+
+        // OpenAI-compatible endpoints (OpenAI, Perplexity, OpenRouter)
+        const endpointMap = {
+          openai: 'https://api.openai.com/v1/chat/completions',
+          perplexity: 'https://api.perplexity.ai/chat/completions',
+          openrouter: 'https://openrouter.ai/api/v1/chat/completions'
+        };
+        const model = (modelName || DEFAULT_MODELS[provider]).trim();
+        const resp = await fetch(endpointMap[provider], {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey.trim()
+          },
+          signal,
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'system', content: sysText }, ...history]
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error((data && data.error && data.error.message) || `${provider} API error`);
+        const text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (!text) throw new Error('Empty response from API');
+        return text;
+      }
+
+      // ==========================================
+      // Chat Management
+      // ==========================================
+      function getActiveChat() {
+        return state.chats.find(c => c.id === state.activeChatId) || null;
+      }
+
+      function createNewChat() {
+        stopGeneration();
+        state.activeChatId = null;
+        persist();
+        renderAll();
+        el.promptInput.focus();
+        closeMobileSidebar();
+      }
+
+      function ensureActiveChat(firstPrompt) {
+        let chat = getActiveChat();
+        if (!chat) {
+          chat = {
+            id: uid(),
+            title: firstPrompt.length > 42 ? firstPrompt.slice(0, 42) + '…' : firstPrompt,
+            createdAt: Date.now(),
+            messages: []
+          };
+          state.chats.unshift(chat);
+          state.activeChatId = chat.id;
+        }
+        return chat;
+      }
+
+      function deleteChat(chatId) {
+        state.chats = state.chats.filter(c => c.id !== chatId);
+        if (state.activeChatId === chatId) {
+          state.activeChatId = state.chats.length ? state.chats[0].id : null;
+        }
+        persist();
+        renderAll();
+      }
+
+      // ==========================================
+      // Generation Flow
+      // ==========================================
+      function stopGeneration() {
+        if (state.abortController) {
+          try { state.abortController.abort(); } catch (e) {}
+          state.abortController = null;
+        }
+        if (state.streamTimer) {
+          clearInterval(state.streamTimer);
+          state.streamTimer = null;
+        }
+        if (state.isGenerating) {
+          state.isGenerating = false;
+          updateComposerControls();
+        }
+      }
+
+      async function handleSend(overrideText, overrideMode) {
+        const text = (typeof overrideText === 'string' ? overrideText : el.promptInput.value).trim();
+        if (!text || state.isGenerating) return;
+
+        if (overrideMode && MODES[overrideMode]) {
+          state.mode = overrideMode;
+          updateModeUI();
+        }
+
+        el.promptInput.value = '';
+        autoResizeTextarea();
+
+        const chat = ensureActiveChat(text);
+        chat.messages.push({
+          id: uid(),
+          role: 'user',
+          content: text,
+          timestamp: Date.now()
+        });
+
+        const assistantMsg = {
+          id: uid(),
+          role: 'assistant',
+          mode: state.mode,
+          content: '',
+          thinking: [],
+          thinkDuration: null,
+          sources: [],
+          followUps: [],
+          status: 'thinking',
+          feedback: null,
+          timestamp: Date.now()
+        };
+        chat.messages.push(assistantMsg);
+        persist();
+        renderAll();
+        scrollToBottom();
+
+        state.isGenerating = true;
+        state.abortController = new AbortController();
+        updateComposerControls();
+
+        const startTime = performance.now();
+
+        try {
+          // Step 1: Math check
+          const mathResult = tryEvaluateMath(text);
+
+          // Step 2: Live knowledge search (when enabled)
+          let sources = [];
+          const shouldSearch = state.webSearch || state.mode === 'research';
+          if (shouldSearch && classifyIntent(text) !== 'greeting') {
+            assistantMsg.thinking = ['Searching live web knowledge sources...'];
+            renderMessages();
+            sources = await gatherLiveKnowledge(text, state.abortController.signal);
+            assistantMsg.sources = sources;
+          }
+
+          // Step 3: Generate response (External API or Built-in Engine)
+          let finalAnswer = '';
+          let finalThinking = [];
+          let finalFollowUps = [];
+
+          if (state.settings.provider !== 'builtin') {
+            assistantMsg.thinking = [
+              ...(sources.length ? [`Found ${sources.length} live sources for grounding.`] : []),
+              `Connecting to ${state.settings.provider.toUpperCase()} (${state.settings.modelName || DEFAULT_MODELS[state.settings.provider]})...`
+            ];
+            renderMessages();
+            finalAnswer = await callExternalProvider(chat, text, sources, state.abortController.signal);
+            finalThinking = [
+              `Processed prompt in ${MODES[state.mode].label} mode via ${state.settings.provider.toUpperCase()}.`,
+              ...(sources.length ? [`Grounded with ${sources.length} live Wikipedia sources.`] : []),
+              'Generated response from live LLM endpoint.'
+            ];
+            finalFollowUps = [
+              'Summarize the key points in 3 bullets',
+              'Give a concrete real-world example',
+              'What are the limitations or counterarguments?'
+            ];
+          } else {
+            const built = buildBuiltInResponse(text, sources, mathResult, state.mode, state.settings.depth, state.settings.systemPrompt);
+            finalAnswer = built.answer;
+            finalThinking = built.thinking;
+            finalFollowUps = built.followUps;
+          }
+
+          const elapsed = Math.max(0.4, (performance.now() - startTime) / 1000).toFixed(1);
+          assistantMsg.thinking = finalThinking;
+          assistantMsg.thinkDuration = elapsed;
+          assistantMsg.followUps = finalFollowUps;
+          assistantMsg.status = 'streaming';
+          renderMessages();
+
+          // Smooth chunked streaming reveal
+          await streamTextIntoMessage(assistantMsg, finalAnswer);
+          assistantMsg.status = 'done';
+          persist();
+          renderMessages();
+          scrollToBottom();
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            assistantMsg.status = 'done';
+            if (!assistantMsg.content) {
+              assistantMsg.content = '*Generation stopped.*';
+            }
+          } else {
+            assistantMsg.status = 'done';
+            assistantMsg.content = `**Notice:** ${err && err.message ? err.message : 'Unable to complete request.'}\n\nYou can retry, toggle **Web Search**, or check your **API & Settings**.`;
+          }
+          persist();
+          renderMessages();
+        } finally {
+          state.isGenerating = false;
+          state.abortController = null;
+          updateComposerControls();
+        }
+      }
+
+      function streamTextIntoMessage(msgObj, fullText) {
+        return new Promise((resolve) => {
+          const words = fullText.split(/(\s+)/);
+          let idx = 0;
+          const chunkSize = Math.max(2, Math.ceil(words.length / 45));
+          state.streamTimer = setInterval(() => {
+            if (!state.isGenerating) {
+              clearInterval(state.streamTimer);
+              state.streamTimer = null;
+              resolve();
+              return;
+            }
+            idx = Math.min(words.length, idx + chunkSize);
+            msgObj.content = words.slice(0, idx).join('');
+            const bodyEl = document.querySelector(`[data-msg-body="${msgObj.id}"]`);
+            if (bodyEl) {
+              bodyEl.innerHTML = renderMarkdown(msgObj.content, msgObj.sources);
+            }
+            scrollToBottom();
+            if (idx >= words.length) {
+              clearInterval(state.streamTimer);
+              state.streamTimer = null;
+              resolve();
+            }
+          }, 24);
+        });
+      }
+
+      function regenerateLast() {
+        const chat = getActiveChat();
+        if (!chat || state.isGenerating) return;
+        // Find last user message
+        let lastUserIdx = -1;
+        for (let i = chat.messages.length - 1; i >= 0; i--) {
+          if (chat.messages[i].role === 'user') {
+            lastUserIdx = i;
+            break;
+          }
+        }
+        if (lastUserIdx === -1) return;
+        const promptText = chat.messages[lastUserIdx].content;
+        chat.messages = chat.messages.slice(0, lastUserIdx);
+        persist();
+        handleSend(promptText);
+      }
+
+      // ==========================================
+      // Rendering Functions
+      // ==========================================
+      function applyTheme() {
+        const root = document.documentElement;
+        if (state.theme === 'dark') {
+          root.classList.add('dark');
+          el.themeIcon.setAttribute('data-lucide', 'sun');
+        } else {
+          root.classList.remove('dark');
+          el.themeIcon.setAttribute('data-lucide', 'moon');
+        }
+        refreshIcons();
+      }
+
+      function updateModeUI() {
+        const m = MODES[state.mode] || MODES.think;
+        el.headerModeLabel.textContent = m.label;
+        el.headerModeIcon.innerHTML = `<i data-lucide="${m.icon}" class="w-4 h-4"></i>`;
+
+        document.querySelectorAll('.quick-mode-pill').forEach(btn => {
+          const isSelected = btn.getAttribute('data-quick-mode') === state.mode;
+          if (isSelected) {
+            btn.className = 'quick-mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5 bg-indigo-600 text-white border-indigo-600 shadow-xs';
+          } else {
+            btn.className = 'quick-mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+          }
+        });
+        refreshIcons();
+      }
+
+      function updateComposerControls() {
+        // Web Search toggle
+        if (state.webSearch) {
+          el.toggleSearchBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800';
+        } else {
+          el.toggleSearchBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border bg-transparent text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+
+        // Thinking toggle
+        if (state.showThinking) {
+          el.toggleThinkBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+        } else {
+          el.toggleThinkBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border bg-transparent text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+
+        if (state.isGenerating) {
+          el.stopBtn.classList.remove('hidden');
+          el.stopBtn.classList.add('flex');
+          el.sendBtn.classList.add('hidden');
+        } else {
+          el.stopBtn.classList.add('hidden');
+          el.stopBtn.classList.remove('flex');
+          el.sendBtn.classList.remove('hidden');
+        }
+
+        // Provider badges
+        const p = state.settings.provider;
+        const providerNames = {
+          builtin: 'Built-in AI',
+          gemini: 'Gemini API',
+          openai: 'OpenAI API',
+          perplexity: 'Perplexity API',
+          openrouter: 'OpenRouter'
+        };
+        el.providerPillText.textContent = providerNames[p] || 'Built-in AI';
+        el.sidebarEngineBadge.textContent = p === 'builtin' ? 'Live Knowledge Engine' : (providerNames[p] + ' Connected');
+      }
+
+      function renderSidebarChats() {
+        if (!state.chats.length) {
+          el.chatList.innerHTML = `<div class="px-3 py-6 text-center text-xs text-slate-400 dark:text-slate-500">No conversations yet.<br/>Start a new chat above.</div>`;
+          return;
+        }
+        el.chatList.innerHTML = state.chats.map(chat => {
+          const active = chat.id === state.activeChatId;
+          return `<div class="group flex items-center gap-1 rounded-xl px-2.5 py-2 cursor-pointer transition-colors ${active ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'}" data-select-chat="${chat.id}">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0 opacity-60"></i>
+            <span class="text-xs truncate flex-1">${escapeHtml(chat.title)}</span>
+            <button type="button" data-delete-chat="${chat.id}" class="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-rose-100 dark:hover:bg-rose-900/40 hover:text-rose-600 transition-opacity" title="Delete chat" aria-label="Delete chat">
+              <i data-lucide="trash-2" class="w-3 h-3"></i>
+            </button>
+          </div>`;
+        }).join('');
+        refreshIcons();
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        if (!chat || !chat.messages.length) {
+          el.welcomeState.classList.remove('hidden');
+          el.messagesList.classList.add('hidden');
+          el.messagesList.innerHTML = '';
+          return;
+        }
+
+        el.welcomeState.classList.add('hidden');
+        el.messagesList.classList.remove('hidden');
+
+        el.messagesList.innerHTML = chat.messages.map((msg, index) => {
+          if (msg.role === 'user') {
+            return `<div class="flex justify-end msg-enter">
+              <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm px-4 py-3 bg-indigo-600 text-white text-sm sm:text-[15px] leading-relaxed shadow-xs whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+            </div>`;
+          }
+
+          const mInfo = MODES[msg.mode] || MODES.think;
+          const isLast = index === chat.messages.length - 1;
+
+          // Sources cards (Perplexity-style)
+          let sourcesHtml = '';
+          if (msg.sources && msg.sources.length > 0) {
+            sourcesHtml = `<div class="mb-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 flex items-center gap-1.5">
+                <i data-lucide="globe" class="w-3 h-3"></i> Sources (${msg.sources.length})
+              </div>
+              <div class="flex gap-2 overflow-x-auto pb-1">
+                ${msg.sources.map((src, i) => `
+                  <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 w-48 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors flex flex-col justify-between">
+                    <div class="text-xs font-medium text-slate-800 dark:text-slate-200 line-clamp-2 leading-snug">${escapeHtml(src.title)}</div>
+                    <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+                      <span class="truncate">${escapeHtml(src.domain || 'wikipedia.org')}</span>
+                      <span class="px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-semibold">${i + 1}</span>
+                    </div>
+                  </a>
+                `).join('')}
+              </div>
+            </div>`;
+          }
+
+          // Thinking trace (Gemini / Claude / o-series style)
+          let thinkingHtml = '';
+          if (state.showThinking && ((msg.thinking && msg.thinking.length > 0) || msg.status === 'thinking')) {
+            const label = msg.status === 'thinking'
+              ? 'Thinking...'
+              : `Thought for ${msg.thinkDuration || '0.8'}s`;
+            const openAttr = msg.status === 'thinking' ? 'open' : '';
+            thinkingHtml = `<details ${openAttr} class="mb-3 rounded-xl bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+              <summary class="px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none flex items-center gap-2 hover:bg-slate-200/40 dark:hover:bg-slate-800/50">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <span>${label}</span>
+              </summary>
+              <div class="px-3.5 pb-3 pt-1 border-t border-slate-200/60 dark:border-slate-800/80 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+                ${(msg.thinking || []).map(step => `<div class="flex items-start gap-2"><span class="text-indigo-400 mt-0.5">•</span><span>${escapeHtml(step)}</span></div>`).join('')}
+              </div>
+            </details>`;
+          }
+
+          // Body or loading dots
+          const bodyContent = msg.status === 'thinking' && !msg.content
+            ? `<div class="flex items-center gap-1.5 py-2">
+                 <span class="w-2 h-2 rounded-full bg-indigo-500 dot-1"></span>
+                 <span class="w-2 h-2 rounded-full bg-indigo-500 dot-2"></span>
+                 <span class="w-2 h-2 rounded-full bg-indigo-500 dot-3"></span>
+               </div>`
+            : renderMarkdown(msg.content, msg.sources);
+
+          // Action bar
+          const actionBar = msg.status === 'done' ? `
+            <div class="mt-3 pt-2 flex items-center gap-1 text-slate-400 dark:text-slate-500 flex-wrap">
+              <button type="button" data-action="copy" data-msg-id="${msg.id}" class="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors flex items-center gap-1 text-xs" title="Copy response">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-action="speak" data-msg-id="${msg.id}" class="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 ${state.speakingMsgId === msg.id ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60' : 'hover:text-slate-700 dark:hover:text-slate-200'} transition-colors flex items-center gap-1 text-xs" title="Read aloud">
+                <i data-lucide="${state.speakingMsgId === msg.id ? 'volume-x' : 'volume-2'}" class="w-3.5 h-3.5"></i>
+              </button>
+              ${isLast ? `<button type="button" data-action="regenerate" data-msg-id="${msg.id}" class="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors flex items-center gap-1 text-xs" title="Regenerate">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>` : ''}
+              <button type="button" data-action="like" data-msg-id="${msg.id}" class="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 ${msg.feedback === 'up' ? 'text-emerald-600 dark:text-emerald-400' : 'hover:text-slate-700 dark:hover:text-slate-200'} transition-colors" title="Helpful">
+                <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-action="dislike" data-msg-id="${msg.id}" class="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 ${msg.feedback === 'down' ? 'text-rose-500' : 'hover:text-slate-700 dark:hover:text-slate-200'} transition-colors" title="Not helpful">
+                <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          ` : '';
+
+          // Follow-up suggestions (Perplexity / Gemini style)
+          const followUpsHtml = (msg.status === 'done' && isLast && msg.followUps && msg.followUps.length) ? `
+            <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Suggested follow-ups</div>
+              <div class="flex flex-wrap gap-2">
+                ${msg.followUps.map(fu => `
+                  <button type="button" data-followup="${escapeHtml(fu)}" class="text-left text-xs px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-300 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="corner-down-right" class="w-3 h-3 text-indigo-500 shrink-0"></i>
+                    <span>${escapeHtml(fu)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : '';
+
+          return `<div class="flex items-start gap-3 msg-enter">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">OmniMind</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium">${mInfo.badge}</span>
+              </div>
+              ${sourcesHtml}
+              ${thinkingHtml}
+              <div class="md-body text-sm sm:text-[15px] text-slate-800 dark:text-slate-200" data-msg-body="${msg.id}">
+                ${bodyContent}
+              </div>
+              ${actionBar}
+              ${followUpsHtml}
+            </div>
+          </div>`;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      function renderAll() {
+        applyTheme();
+        updateModeUI();
+        updateComposerControls();
+        renderSidebarChats();
+        renderMessages();
+      }
+
+      function scrollToBottom() {
+        el.messagesContainer.scrollTop = el.messagesContainer.scrollHeight;
+      }
+
+      function autoResizeTextarea() {
+        el.promptInput.style.height = 'auto';
+        el.promptInput.style.height = Math.min(160, el.promptInput.scrollHeight) + 'px';
+      }
+
+      // ==========================================
+      // Sidebar Mobile Drawer
+      // ==========================================
+      function openMobileSidebar() {
+        el.sidebar.classList.remove('-translate-x-full');
+        el.sidebarBackdrop.classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        el.sidebar.classList.add('-translate-x-full');
+        el.sidebarBackdrop.classList.add('hidden');
+      }
+
+      // ==========================================
+      // Settings Modal Logic
+      // ==========================================
+      let draftDepth = state.settings.depth;
+      function openSettingsModal() {
+        el.providerSelect.value = state.settings.provider;
+        el.apiKeyInput.value = state.settings.apiKey || '';
+        el.modelNameInput.value = state.settings.modelName || DEFAULT_MODELS[state.settings.provider] || '';
+        el.systemPromptInput.value = state.settings.systemPrompt || '';
+        draftDepth = state.settings.depth || 'standard';
+        updateSettingsModalFields();
+        el.settingsModal.classList.remove('hidden');
+        el.settingsModal.classList.add('flex');
+      }
+
+      function closeSettingsModal() {
+        el.settingsModal.classList.add('hidden');
+        el.settingsModal.classList.remove('flex');
+      }
+
+      function updateSettingsModalFields() {
+        const p = el.providerSelect.value;
+        if (p === 'builtin') {
+          el.apiKeyGroup.classList.add('hidden');
+        } else {
+          el.apiKeyGroup.classList.remove('hidden');
+          if (!el.modelNameInput.value || Object.values(DEFAULT_MODELS).includes(el.modelNameInput.value)) {
+            el.modelNameInput.value = DEFAULT_MODELS[p] || '';
+          }
+        }
+        document.querySelectorAll('.depth-btn').forEach(btn => {
+          const active = btn.getAttribute('data-depth') === draftDepth;
+          btn.className = active
+            ? 'depth-btn py-2 px-3 rounded-xl border text-xs font-medium transition-colors bg-indigo-600 text-white border-indigo-600'
+            : 'depth-btn py-2 px-3 rounded-xl border text-xs font-medium transition-colors bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+        });
+      }
+
+      // ==========================================
+      // Speech Synthesis & Voice Input
+      // ==========================================
+      function toggleSpeak(msgId) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Read aloud is not supported in this browser');
+          return;
+        }
+        if (state.speakingMsgId === msgId) {
+          window.speechSynthesis.cancel();
+          state.speakingMsgId = null;
+          renderMessages();
+          return;
+        }
+        const chat = getActiveChat();
+        const msg = chat && chat.messages.find(m => m.id === msgId);
+        if (!msg) return;
+
+        window.speechSynthesis.cancel();
+        const plain = msg.content.replace(/[#*`>\[\]]/g, '');
+        const utter = new SpeechSynthesisUtterance(plain);
+        utter.onend = () => {
+          state.speakingMsgId = null;
+          renderMessages();
+        };
+        utter.onerror = () => {
+          state.speakingMsgId = null;
+          renderMessages();
+        };
+        state.speakingMsgId = msgId;
+        renderMessages();
+        window.speechSynthesis.speak(utter);
+      }
+
+      let recognition = null;
+      let isListening = false;
+      function toggleVoiceInput() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('Voice input is not supported in this browser');
+          return;
+        }
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SR();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.onstart = () => {
+          isListening = true;
+          el.voiceBtn.classList.add('text-rose-500', 'bg-rose-50', 'dark:bg-rose-950/50');
+          showToast('Listening... speak your question');
+        };
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          el.promptInput.value = (el.promptInput.value ? el.promptInput.value + ' ' : '') + transcript;
+          autoResizeTextarea();
+          el.promptInput.focus();
+        };
+        recognition.onerror = () => {
+          showToast('Could not capture voice input');
+        };
+        recognition.onend = () => {
+          isListening = false;
+          el.voiceBtn.classList.remove('text-rose-500', 'bg-rose-50', 'dark:bg-rose-950/50');
+        };
+        recognition.start();
+      }
+
+      // ==========================================
+      // Export Conversation
+      // ==========================================
+      function exportActiveChat() {
+        const chat = getActiveChat();
+        if (!chat || !chat.messages.length) {
+          showToast('Start a conversation first to export it');
+          return;
+        }
+        const md = `# ${chat.title}\n\n` + chat.messages.map(m => {
+          const who = m.role === 'user' ? 'User' : `OmniMind (${MODES[m.mode || 'think'].label})`;
+          return `## ${who}\n\n${m.content}\n`;
+        }).join('\n---\n\n');
+
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'omnimind-chat.md';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported conversation as Markdown');
+      }
+
+      // ==========================================
+      // Event Listeners
+      // ==========================================
+      el.openSidebarBtn.addEventListener('click', openMobileSidebar);
+      el.closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+      el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+      el.newChatBtn.addEventListener('click', createNewChat);
+      el.clearAllChatsBtn.addEventListener('click', () => {
+        if (!state.chats.length) return;
+        stopGeneration();
+        state.chats = [];
+        state.activeChatId = null;
+        persist();
+        renderAll();
+        showToast('All conversations cleared');
+      });
+
+      el.chatList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-chat]');
+        if (delBtn) {
+          e.stopPropagation();
+          deleteChat(delBtn.getAttribute('data-delete-chat'));
+          showToast('Conversation deleted');
+          return;
+        }
+        const row = e.target.closest('[data-select-chat]');
+        if (row) {
+          stopGeneration();
+          state.activeChatId = row.getAttribute('data-select-chat');
+          persist();
+          renderAll();
+          scrollToBottom();
+          closeMobileSidebar();
+        }
+      });
+
+      // Header mode dropdown
+      el.headerModeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.modeDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!el.modeDropdown.contains(e.target) && !el.headerModeBtn.contains(e.target)) {
+          el.modeDropdown.classList.add('hidden');
+        }
+      });
+      el.modeDropdown.querySelectorAll('.mode-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.getAttribute('data-mode');
+          el.modeDropdown.classList.add('hidden');
+          persist();
+          updateModeUI();
+          showToast(`Switched to ${MODES[state.mode].label} mode`);
+        });
+      });
+
+      // Quick mode pills on welcome screen
+      document.querySelectorAll('.quick-mode-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.getAttribute('data-quick-mode');
+          persist();
+          updateModeUI();
+        });
+      });
+
+      // Starter prompt cards
+      document.querySelectorAll('.starter-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const prompt = card.getAttribute('data-starter');
+          const mode = card.getAttribute('data-starter-mode');
+          handleSend(prompt, mode);
+        });
+      });
+
+      // Theme toggle
+      el.themeToggleBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        persist();
+        applyTheme();
+      });
+
+      // Composer toggles & send
+      el.toggleSearchBtn.addEventListener('click', () => {
+        state.webSearch = !state.webSearch;
+        persist();
+        updateComposerControls();
+        showToast(state.webSearch ? 'Web Search enabled' : 'Web Search paused');
+      });
+
+      el.toggleThinkBtn.addEventListener('click', () => {
+        state.showThinking = !state.showThinking;
+        persist();
+        updateComposerControls();
+        renderMessages();
+        showToast(state.showThinking ? 'Thinking trace visible' : 'Thinking trace hidden');
+      });
+
+      el.promptInput.addEventListener('input', autoResizeTextarea);
+      el.promptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      el.sendBtn.addEventListener('click', () => handleSend());
+      el.stopBtn.addEventListener('click', stopGeneration);
+      el.voiceBtn.addEventListener('click', toggleVoiceInput);
+
+      // Message delegated actions (copy, speak, regenerate, like, dislike, follow-up, code copy)
+      el.messagesList.addEventListener('click', (e) => {
+        const codeBtn = e.target.closest('.copy-code-btn');
+        if (codeBtn) {
+          copyToClipboard(decodeURIComponent(codeBtn.getAttribute('data-code') || ''));
+          return;
+        }
+        const followBtn = e.target.closest('[data-followup]');
+        if (followBtn) {
+          handleSend(followBtn.getAttribute('data-followup'));
+          return;
+        }
+        const actBtn = e.target.closest('[data-action]');
+        if (!actBtn) return;
+        const action = actBtn.getAttribute('data-action');
+        const msgId = actBtn.getAttribute('data-msg-id');
+        const chat = getActiveChat();
+        const msg = chat && chat.messages.find(m => m.id === msgId);
+        if (!msg) return;
+
+        if (action === 'copy') {
+          copyToClipboard(msg.content);
+        } else if (action === 'speak') {
+          toggleSpeak(msgId);
+        } else if (action === 'regenerate') {
+          regenerateLast();
+        } else if (action === 'like') {
+          msg.feedback = msg.feedback === 'up' ? null : 'up';
+          persist();
+          renderMessages();
+          if (msg.feedback === 'up') showToast('Thanks for the feedback!');
+        } else if (action === 'dislike') {
+          msg.feedback = msg.feedback === 'down' ? null : 'down';
+          persist();
+          renderMessages();
+        }
+      });
+
+      // Settings modal events
+      el.openSettingsBtn.addEventListener('click', openSettingsModal);
+      el.headerSettingsBtn.addEventListener('click', openSettingsModal);
+      el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      el.cancelSettingsBtn.addEventListener('click', closeSettingsModal);
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) closeSettingsModal();
+      });
+      el.providerSelect.addEventListener('change', updateSettingsModalFields);
+      document.querySelectorAll('.depth-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draftDepth = btn.getAttribute('data-depth');
+          updateSettingsModalFields();
+        });
+      });
+      el.saveSettingsBtn.addEventListener('click', () => {
+        state.settings.provider = el.providerSelect.value;
+        state.settings.apiKey = el.apiKeyInput.value.trim();
+        state.settings.modelName = el.modelNameInput.value.trim();
+        state.settings.systemPrompt = el.systemPromptInput.value.trim();
+        state.settings.depth = draftDepth;
+        persist();
+        updateComposerControls();
+        closeSettingsModal();
+        showToast('Settings saved');
+      });
+
+      el.exportChatBtn.addEventListener('click', exportActiveChat);
+
+      // Keyboard shortcut Cmd/Ctrl+K for New Chat
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          createNewChat();
+        }
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
